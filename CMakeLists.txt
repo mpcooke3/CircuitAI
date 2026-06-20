@@ -13,6 +13,17 @@ elseif (APPLE)
 else ()
 	set(additionalSources  ${additionalSources} ${CMAKE_SOURCE_DIR}/rts/System/Platform/Linux/Futex.cpp)
 endif ()
+
+# AngelScript native-call assembly: not picked up by the generic .c/.cpp glob.
+# Add the right variant per platform so _CallARM64*/_GetHFAReturn* resolve.
+if (CMAKE_SYSTEM_PROCESSOR MATCHES "arm64|aarch64")
+	enable_language(ASM)
+	if (APPLE)
+		set(additionalSources  ${additionalSources} src/lib/angelscript/source/as_callfunc_arm64_xcode.S)
+	else ()
+		set(additionalSources  ${additionalSources} src/lib/angelscript/source/as_callfunc_arm64_gcc.S)
+	endif ()
+endif ()
 set(additionalLibraries    ${Cpp_AIWRAPPER_TARGET} CUtils)  # can't use Tracy::TracyClient in dll, requires -fPIC
 
 
